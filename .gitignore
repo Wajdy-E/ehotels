@@ -1,0 +1,30 @@
+# Python
+backend/venv/
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.so
+*.egg-info/
+.eggs/
+
+# Local DB & secrets
+backend/eHotels.db
+*.db
+.env
+.env.*
+
+# Node / React
+frontend/node_modules/
+frontend/build/
+frontend/coverage/
+npm-debug.log*
+yarn-debug.log*
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
