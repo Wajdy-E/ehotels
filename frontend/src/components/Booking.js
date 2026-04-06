@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { CalendarRange, Hash, XCircle, CheckCircle2 } from 'lucide-react';
+import { CalendarRange, Hash, XCircle, CheckCircle2, Wrench, Expand } from 'lucide-react';
 import { api } from '../apiClient';
 import { cn } from '../lib/cn';
+
+function flagIsSet(v) {
+  return v === true || v === 1 || v === '1';
+}
 
 function Booking({ room, customerId = '', onClose, defaultStartDate = '', defaultEndDate = '' }) {
   const [bookingData, setBookingData] = useState({
@@ -64,6 +68,22 @@ function Booking({ room, customerId = '', onClose, defaultStartDate = '', defaul
           <p className="mt-1 text-sm text-stone-500">
             {room.Hotel_Name} · Room {room.Room_ID}
           </p>
+          {(flagIsSet(room.Expandable) || flagIsSet(room.Repairs_Need)) && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {flagIsSet(room.Expandable) && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-900 ring-1 ring-teal-200/80">
+                  <Expand className="h-3 w-3" strokeWidth={2.5} />
+                  Expandable
+                </span>
+              )}
+              {flagIsSet(room.Repairs_Need) && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-950 ring-1 ring-amber-200/90">
+                  <Wrench className="h-3 w-3" strokeWidth={2.5} />
+                  Needs repairs
+                </span>
+              )}
+            </div>
+          )}
         </div>
         <div className="rounded-xl bg-sand-100 px-4 py-2 text-right">
           <p className="text-xs font-medium uppercase tracking-wide text-stone-500">From</p>

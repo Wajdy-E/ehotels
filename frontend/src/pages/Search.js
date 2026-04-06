@@ -1,10 +1,30 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search as SearchIcon, MapPin, Users, Loader2, Hotel, X } from 'lucide-react';
+import {
+  Search as SearchIcon,
+  MapPin,
+  Users,
+  Loader2,
+  Hotel,
+  X,
+  ChevronDown,
+  ChevronUp,
+  Wrench,
+  Expand,
+} from 'lucide-react';
 import { api } from '../apiClient';
 import Booking from '../components/Booking';
 import { cn } from '../lib/cn';
+
+function roomRowKey(room) {
+  return `${room.Hotel_ID}-${room.Room_ID}`;
+}
+
+/** SQLite / API may send 0/1 or true/false */
+function flagIsSet(v) {
+  return v === true || v === 1 || v === '1';
+}
 
 function normalizeCriteria(c, hotelIdFromUrl) {
   const cap = parseInt(c.capacity, 10);
@@ -54,6 +74,7 @@ function Search() {
   const [categories, setCategories] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [selectedRoom, setSelectedRoom] = useState(null);
+  const [expandedRoomKey, setExpandedRoomKey] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const bookingPanelRef = useRef(null);
@@ -339,10 +360,15 @@ function Search() {
           )}
 
           <ul className="space-y-4">
-            {rooms.map((room) => (
+            {rooms.map((room) => {
+              const rkey = roomRowKey(room);
+              const expanded = expandedRoomKey === rkey;
+              const expandable = flagIsSet(room.Expandable);
+              const needsRepairs = flagIsSet(room.Repairs_Need);
+              return (
               <motion.li
                 layout
-                key={`${room.Hotel_ID}-${room.Room_ID}`}
+                key={rkey}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className={cn(
@@ -364,6 +390,20 @@ function Search() {
                         {room.Category ? `${room.Category} · ` : ''}
                         Room {room.Room_ID} · {room.Capacity} guests · {room.View}
                       </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {expandable && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-900 ring-1 ring-teal-200/80">
+                            <Expand className="h-3 w-3" strokeWidth={2.5} />
+                            Expandable
+                          </span>
+                        )}
+                        {needsRepairs && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-950 ring-1 ring-amber-200/90">
+                            <Wrench className="h-3 w-3" strokeWidth={2.5} />
+                            Needs repairs
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-2 text-xs text-stone-400">
                         Hotel #{room.Hotel_ID}
                         {room.Total_Rooms != null ? ` · ${room.Total_Rooms} rooms in building` : ''}
@@ -384,8 +424,67 @@ function Search() {
                     </button>
                   </div>
                 </div>
+
+                <div className="border-t border-stone-100 bg-stone-50/40 px-5 py-2">
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-stone-700 transition hover:bg-white/80 hover:text-stone-900"
+                    aria-expanded={expanded}
+                    onClick={() => setExpandedRoomKey(expanded ? null : rkey)}
+                  >
+                    {expanded ? (
+                      <>
+                        Hide room details
+                        <ChevronUp className="h-4 w-4" />
+                      </>
+                    ) : (
+                      <>
+                        Room details
+                        <ChevronDown className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {expanded && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden border-t border-stone-100"
+                    >
+                      <div className="space-y-3 bg-white px-5 py-4 text-sm text-stone-600">
+                        {room.Hotel_Address ? (
+                          <p>
+                            <span className="font-medium text-stone-800">Address · </span>
+                            {room.Hotel_Address}
+                          </p>
+                        ) : null}
+                        {room.Amenities ? (
+                          <p>
+                            <span className="font-medium text-stone-800">Amenities · </span>
+                            {room.Amenities}
+                          </p>
+                        ) : (
+                          <p className="text-stone-400">No amenities listed for this room.</p>
+                        )}
+                        <p className="text-xs text-stone-500">
+                          Status ·{' '}
+                          <span className="font-medium text-stone-700">
+                            {room.Availability_Status || '—'}
+                          </span>
+                          {expandable ? ' · Expandable layout' : ''}
+                          {needsRepairs ? ' · Flagged for maintenance' : ''}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.li>
-            ))}
+              );
+            })}
           </ul>
 
           <div

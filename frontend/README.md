@@ -2,6 +2,10 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Full-stack environment setup
+
+This folder is the React UI only. For step-by-step instructions (Python/Flask API, SQLite, `npm install`, optional `.env` variables), see the **[project README](../README.md)**.
+
 ## Available Scripts
 
 In the project directory, you can run:

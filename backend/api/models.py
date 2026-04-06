@@ -87,6 +87,7 @@ def get_available_rooms(criteria):
     where_sql = " AND ".join(conditions)
     query = f"""
     SELECT H.Hotel_ID, H.Name AS Hotel_Name, HR.Room_ID, HR.Price, HR.Capacity, HR.View,
+           HR.Expandable, HR.Repairs_Need, HR.Amenities, HR.Availability_Status,
            HG.Name AS Chain_Name, HG.Hotel_Group_ID, H.Category, H.Total_Rooms,
            H.Address AS Hotel_Address
     FROM Hotel H
